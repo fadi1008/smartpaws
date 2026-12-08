@@ -1,0 +1,29 @@
+{
+  "name": "smartpaws-mobile",
+  "slug": "smartpaws-mobile",
+  "version": "1.0.0",
+  "assetBundlePatterns": [
+    "**/*"
+  ],
+  "plugins": [
+    "expo-notifications"
+  ],
+  "extra": {
+    "eas": {
+      "projectId": "5142728d-83c7-4ac3-883b-9c32e3d59479"
+    },
+    "apiUrl": "http://192.168.1.12:8000/api/v1"
+  },
+  "ios": {
+    "supportsTabletMode": true,
+    "bundleIdentifier": "com.smartpaws.mobile"
+  },
+  "android": {
+    "adaptiveIcon": {
+      "backgroundColor": "#ffffff"
+    },
+    "package": "com.smartpaws.mobile"
+  },
+  "orientation": "portrait",
+  "owner": "fadi_dev008"
+}

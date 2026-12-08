@@ -1,0 +1,25 @@
+node_modules/
+.expo/
+.expo-shared/
+dist/
+npm-debug.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build/
+.env
+.env.local
+model\ ia/pfe**/dogs/
+model\ ia/pfe**/*.jpg
+model\ ia/pfe**/*.png
+model\ ia/pfe**/__pycache__/
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+*.tsbuildinfo

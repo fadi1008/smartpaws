@@ -1,0 +1,308 @@
+@startuml ApplicationArchitecture_Revised
+'!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam classBorderColor #333333
+skinparam classBackgroundColor #F8F8F8
+skinparam arrowColor #333333
+skinparam fontSize 11
+
+' ============================================================
+' BASE MODEL
+' ============================================================
+
+class BaseModel <<entity>> {
+    {abstract}
+    -id: String
+    #created_at: DateTime
+    #updated_at: DateTime
+}
+
+' ============================================================
+' DOMAIN MODELS - USER MANAGEMENT
+' ============================================================
+
+class User <<entity>> {
+    -name: String
+    -email: String {unique}
+    -phone: String
+    -location: String
+    -region: String
+    -password_hash: String
+    -role: UserRole
+    -avatar: String
+    -is_active: Boolean
+    -is_verified: Boolean
+    -last_login: DateTime
+    --
+    +get_role_value(): String
+}
+
+' ============================================================
+' DOMAIN MODELS - SIGNALEMENT (REPORTS)
+' ============================================================
+
+class Signalement <<entity>> {
+    -species: String
+    -description: String
+    -location: String
+    -region: String
+    -latitude: String
+    -longitude: String
+    -status: SignalementStatus
+    -priority: String
+    -images_urls: List
+    -expires_at: DateTime
+    -confirmed_at: DateTime
+    --
+    +get_created_by(): String
+    +get_images_count(): Integer
+}
+
+' ============================================================
+' DOMAIN MODELS - ANIMAL & ADOPTION
+' ============================================================
+
+class Animal <<entity>> {
+    -name: String
+    -species: String
+    -age: String
+    -sex: String
+    -size: String
+    -description: String
+    -location: String
+    -city: String
+    -status: AnimalStatus
+    -image_url: String
+    -photos_urls: List
+    -vaccinated: Boolean
+    -sterilized: Boolean
+    -breed: String
+    -behavior: String
+    -health_status: String
+    -preferences_metadata: Object
+}
+
+class Adoption <<entity>> {
+    -status: AdoptionStatus
+    -compatibility_score: Integer
+    -notes: String
+}
+
+' ============================================================
+' DOMAIN MODELS - NOTIFICATIONS & COMPLAINTS
+' ============================================================
+
+class Notification <<entity>> {
+    -title: String
+    -message: String
+    -type: String
+    -read: Boolean
+    -related_id: String
+}
+
+class Reclamation <<entity>> {
+    -subject: String
+    -description: String
+    -category: ReclamationCategory
+    -priority: ReclamationPriority
+    -status: ReclamationStatus
+    -response: String
+    -resolution: String
+    -resolved_at: DateTime
+    --
+    +get_created_by(): String
+}
+
+' ============================================================
+' DOMAIN MODELS - ORGANIZATION & INVOICING
+' ============================================================
+
+class Association <<entity>> {
+    -name: String
+    -email: String
+    -phone: String
+    -address: String
+    -city: String
+    -website: String
+    -description: String
+    -search_preferences: Object
+}
+
+class Facture <<entity>> {
+    -description: String
+    -amount: Decimal
+    -tva_rate: Float
+    -total_amount: Decimal
+    -invoice_number: String
+    -due_date: DateTime
+    -paid_date: DateTime
+    -status: FactureStatus
+    -type: String
+    -currency: String
+}
+
+class Veterinaire <<entity>> {
+    -name: String
+    -email: String
+    -phone: String
+    -address: String
+    -city: String
+    -specialties: String
+    -availability: String
+    -website: String
+}
+
+' ============================================================
+' ENUMERATIONS
+' ============================================================
+
+enum UserRole {
+    VISITOR
+    BENEVOLE
+    ASSOCIATION
+    ADMIN
+}
+
+enum SignalementStatus {
+    EN_ATTENTE
+    ASSIGNE
+    EN_COURS
+    RESOLU
+}
+
+enum AnimalStatus {
+    Disponible
+    Adopté
+}
+
+enum AdoptionStatus {
+    En_attente
+    Approuvée
+    Rejetée
+}
+
+enum ReclamationCategory {
+    Service
+    Animal
+    Facture
+    Autre
+}
+
+enum ReclamationPriority {
+    Basse
+    Normale
+    Haute
+}
+
+enum ReclamationStatus {
+    En_attente
+    En_cours
+    Résolue
+    Fermée
+}
+
+enum FactureStatus {
+    En_attente
+    Payée
+    Annulée
+}
+
+' ============================================================
+' INHERITANCE
+' ============================================================
+
+BaseModel <|-- User
+BaseModel <|-- Signalement
+BaseModel <|-- Animal
+BaseModel <|-- Adoption
+BaseModel <|-- Notification
+BaseModel <|-- Reclamation
+BaseModel <|-- Association
+BaseModel <|-- Facture
+BaseModel <|-- Veterinaire
+
+' ============================================================
+' ASSOCIATIONS & RELATIONSHIPS
+' ============================================================
+
+' User to Signalement (bidirectional)
+User "1" -- "*" Signalement : reports\n(reporter_id FK)
+User "1" -- "*" Signalement : assigned to\n(assigned_to_id FK)
+
+' User to Adoption
+User "1" -- "*" Adoption : requests\n(requester_id FK)
+
+' User to Reclamation
+User "1" -- "*" Reclamation : files\n(user_id FK)
+
+' User to Notification
+User "1" -- "*" Notification : receives\n(user_id FK)
+
+' User to Animal
+User "1" -- "*" Animal : creates\n(creator_id FK)
+
+' Animal to Adoption
+Animal "1" -- "*" Adoption : has\n(animal_id FK)
+
+' Association to Animal (Aggregation)
+Association "1" o-- "*" Animal : manages\n(organization_id FK)
+
+' Association to Facture (Aggregation)
+Association "1" o-- "*" Facture : issues\n(organization_id FK)
+
+' Facture to User (deprecated)
+Facture "*" ..> "0..1" User : references (deprecated)\n(user_id FK)
+
+' Facture to Animal (deprecated)
+Facture "*" ..> "0..1" Animal : references (deprecated)\n(animal_id FK)
+
+' Enumeration types
+User "*" -- "1" UserRole
+Signalement "*" -- "1" SignalementStatus
+Animal "*" -- "1" AnimalStatus
+Adoption "*" -- "1" AdoptionStatus
+Reclamation "*" -- "1" ReclamationCategory
+Reclamation "*" -- "1" ReclamationPriority
+Reclamation "*" -- "1" ReclamationStatus
+Facture "*" -- "1" FactureStatus
+
+' ============================================================
+' LEGEND & DOCUMENTATION
+' ============================================================
+
+legend right
+    |<#FFE6E6> **MULTIPLICITY** |
+    | 1 : Exactly one |
+    | * : Zero or more |
+    | 0..1 : Zero or one |
+    |<#E6F3FF> **RELATIONSHIPS** |
+    | — : Association / FK |
+    | △ : Inheritance |
+    | o— : Aggregation |
+    | ..> : Deprecated reference |
+    |<#E6FFE6> **VISIBILITY** |
+    | + : Public method |
+    | - : Private attribute |
+    | # : Protected attribute |
+    |<#FFF9E6> **MARKERS** |
+    | <<entity>> : Domain entity |
+    | {abstract} : Abstract class |
+    | {unique} : Unique constraint |
+endlegend
+
+' ============================================================
+' NOTES
+' ============================================================
+
+note bottom
+  **Revisions Summary:**
+  ✅ All attributes fully documented with types
+  ✅ FK constraints shown in relationship labels
+  ✅ Bidirectional relationships (e.g., User↔Signalement)
+  ✅ Deprecated fields marked with dotted lines
+  ✅ All enumerations completed (4 total statuses)
+  ✅ Cardinalities validated from code models
+  ✅ Aggregations properly marked for business relationships
+end note
+
+@enduml
